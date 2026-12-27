@@ -1,4 +1,4 @@
-const { downloadVideo, downloadAudio, getInfo, searchMusic } = require("./index");
+const { downloadVideo, getInfo } = require("./index");
 
 async function test() {
   try {
@@ -9,28 +9,31 @@ async function test() {
     const info = await getInfo(url);
     console.log("Metadata:");
     console.log("  Title:", info.title);
-    console.log("  Channel:", info.channel);
-    console.log("  Duration:", info.duration, "seconds");
-    console.log("  Views:", info.views);
+    console.log("  High quality:", info.highQuality);
+    console.log("  Low quality:", info.lowQuality);
     console.log("");
 
+    if (typeof info.title !== "string" || !info.title) {
+      throw new Error("getInfo did not return a title");
+    }
+    if (!info.highQuality && !info.lowQuality) {
+      throw new Error("getInfo did not return a downloadable URL");
+    }
+
     const videoResult = await downloadVideo(url, "./test_video.mp4", {
-      quality: "highest",
       progress: true
     });
     console.log("Video downloaded:", videoResult.filePath, "\n");
+    console.log("  Title:", videoResult.title);
+    console.log("  Size:", videoResult.size, "bytes");
+    console.log("");
 
-    const audioResult = await downloadAudio(url, "./test_audio.mp3", {
-      format: "mp3",
-      progress: true
-    });
-    console.log("Audio downloaded:", audioResult.filePath, "\n");
-
-    const searchResults = await searchMusic("never gonna give you up");
-    console.log("Search results:");
-    searchResults.slice(0, 3).forEach((r, i) => {
-      console.log(`  ${i + 1}. ${r.title} - ${r.artist}`);
-    });
+    if (typeof videoResult.filePath !== "string" || !videoResult.filePath) {
+      throw new Error("downloadVideo did not return a filePath");
+    }
+    if (typeof videoResult.size !== "number" || videoResult.size <= 0) {
+      throw new Error("downloadVideo did not return a valid size");
+    }
 
     console.log("\n All tests passed!");
     process.exit(0);
@@ -41,4 +44,3 @@ async function test() {
 }
 
 test();
-
